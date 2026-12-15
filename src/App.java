@@ -85,6 +85,45 @@ public class App {
         return englishLanguage ? english : chinese;
     }
 
+    private static String masterTableName(String tableName) {
+        if ("仓库表".equals(tableName)) {
+            return text("仓库资料", "Warehouse Data");
+        }
+        if ("针表".equals(tableName)) {
+            return text("针资料", "Needle Data");
+        }
+        if ("员工表".equals(tableName)) {
+            return text("员工资料", "Employee Data");
+        }
+        return tableName;
+    }
+
+    private static String masterCodeLabel(String codeColumn) {
+        if ("库号".equals(codeColumn)) {
+            return text("库号", "Warehouse ID");
+        }
+        if ("针号".equals(codeColumn)) {
+            return text("针号", "Needle ID");
+        }
+        if ("工号".equals(codeColumn)) {
+            return text("工号", "Employee ID");
+        }
+        return codeColumn;
+    }
+
+    private static String masterNameLabel(String nameColumn) {
+        if ("库名".equals(nameColumn)) {
+            return text("库名", "Warehouse Name");
+        }
+        if ("针名".equals(nameColumn)) {
+            return text("针名", "Needle Name");
+        }
+        if ("姓名".equals(nameColumn)) {
+            return text("姓名", "Name");
+        }
+        return nameColumn;
+    }
+
     private static void updateStatusAccount(String username) {
         if (statusLeftLabel == null) {
             return;
@@ -1777,11 +1816,7 @@ public class App {
                                          String tableName,
                                          String codeColumn,
                                          String nameColumn) {
-        String dialogTitle = englishLanguage
-                ? ("仓库资料".equals(title) ? "Warehouse Data"
-                        : "针资料".equals(title) ? "Needle Data"
-                        : "员工资料".equals(title) ? "Employee Data" : title)
-                : title;
+        String dialogTitle = masterTableName(tableName);
         JDialog dialog = new JDialog(frame, dialogTitle, true);
         JPanel panel = new JPanel(new BorderLayout(8, 8));
         JPanel inputPanel = new JPanel(new GridLayout(3, 2, 6, 6));
@@ -1794,17 +1829,9 @@ public class App {
         saveButton.setEnabled(isAdmin);
         importButton.setEnabled(isAdmin);
 
-        inputPanel.add(new JLabel(text(codeColumn + "：",
-                ("库号".equals(codeColumn) ? "Warehouse ID"
-                        : "针号".equals(codeColumn) ? "Needle ID"
-                        : "工号".equals(codeColumn) ? "Employee ID"
-                        : codeColumn) + ":")));
+        inputPanel.add(new JLabel(masterCodeLabel(codeColumn) + (englishLanguage ? ":" : "：")));
         inputPanel.add(codeField);
-        inputPanel.add(new JLabel(text(nameColumn + "：",
-                ("库名".equals(nameColumn) ? "Warehouse Name"
-                        : "针名".equals(nameColumn) ? "Needle Name"
-                        : "姓名".equals(nameColumn) ? "Name"
-                        : nameColumn) + ":")));
+        inputPanel.add(new JLabel(masterNameLabel(nameColumn) + (englishLanguage ? ":" : "：")));
         inputPanel.add(nameField);
         inputPanel.add(saveButton);
         inputPanel.add(importButton);
@@ -1822,8 +1849,9 @@ public class App {
             String name = nameField.getText().trim();
             if (code.isEmpty()) {
                 JOptionPane.showMessageDialog(dialog,
-                        "请输入" + codeColumn + "。",
-                        "资料输入", JOptionPane.WARNING_MESSAGE);
+                        text("请输入" + masterCodeLabel(codeColumn) + "。",
+                                "Please enter " + masterCodeLabel(codeColumn) + "."),
+                        text("资料输入", "Data Entry"), JOptionPane.WARNING_MESSAGE);
                 codeField.requestFocusInWindow();
                 return;
             }
@@ -1856,7 +1884,8 @@ public class App {
                                         String codeColumn,
                                         String nameColumn) {
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("导入 " + tableName + " CSV");
+        chooser.setDialogTitle(text("导入 " + masterTableName(tableName) + " CSV",
+                "Import " + masterTableName(tableName) + " CSV"));
         if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -1893,13 +1922,15 @@ public class App {
                 }
             }
             JOptionPane.showMessageDialog(frame,
-                    "已导入 " + importedCount + " 条" + tableName + "资料。",
-                    "导入完成", JOptionPane.INFORMATION_MESSAGE);
+                    text("已导入 " + importedCount + " 条" + masterTableName(tableName) + "资料。",
+                            "Imported " + importedCount + " " + masterTableName(tableName) + " record(s)."),
+                    text("导入完成", "Import Complete"), JOptionPane.INFORMATION_MESSAGE);
         } catch (IOException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "无法读取CSV文件：" + exception.getMessage(),
-                    "导入失败", JOptionPane.ERROR_MESSAGE);
+                    text("无法读取CSV文件：" + exception.getMessage(),
+                            "Unable to read CSV file: " + exception.getMessage()),
+                    text("导入失败", "Import Failed"), JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -3152,7 +3183,9 @@ public class App {
         scrollPane.setBorder(null);
         String tableName = activeTable[0];
         String[] columnNames = {activeTable[1], activeTable[2]};
-        Vector<String> columns = new Vector<>(Arrays.asList(columnNames));
+        Vector<String> columns = new Vector<>(Arrays.asList(
+                masterCodeLabel(columnNames[0]),
+                masterNameLabel(columnNames[1])));
         Vector<Vector<Object>> rows = new Vector<>();
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
@@ -3171,8 +3204,11 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
-                    "无法读取" + tableName + "：" + exception.getMessage(),
-                    "读取失败", JOptionPane.ERROR_MESSAGE);
+                    text("无法读取" + masterTableName(tableName) + "：" + exception.getMessage(),
+                            "Unable to read " + masterTableName(tableName) + ": "
+                                    + exception.getMessage()),
+                    text("读取失败", "Read Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
 
         DefaultTableModel model = new DefaultTableModel(rows, columns) {
@@ -3187,8 +3223,8 @@ public class App {
         table.getTableHeader().setReorderingAllowed(false);
 
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem modifyItem = new JMenuItem("修改资料");
-        JMenuItem deleteItem = new JMenuItem("删除资料");
+        JMenuItem modifyItem = new JMenuItem(text("修改资料", "Modify Data"));
+        JMenuItem deleteItem = new JMenuItem(text("删除资料", "Delete Data"));
         boolean isAdmin = isAdminAccount(currentOperator);
         modifyItem.setEnabled(isAdmin);
         deleteItem.setEnabled(isAdmin);
@@ -3255,13 +3291,16 @@ public class App {
         JPanel panel = new JPanel(new GridLayout(2, 2, 6, 6));
         JTextField codeField = new JTextField(oldCode);
         JTextField nameField = new JTextField(oldName);
-        panel.add(new JLabel(codeColumn + "："));
+        panel.add(new JLabel(masterCodeLabel(codeColumn)
+                + (englishLanguage ? ":" : "：")));
         panel.add(codeField);
-        panel.add(new JLabel(nameColumn + "："));
+        panel.add(new JLabel(masterNameLabel(nameColumn)
+                + (englishLanguage ? ":" : "：")));
         panel.add(nameField);
 
         int choice = JOptionPane.showConfirmDialog(scrollPane, panel,
-                "修改基础资料", JOptionPane.OK_CANCEL_OPTION,
+                text("修改基础资料", "Modify Master Data"),
+                JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (choice != JOptionPane.OK_OPTION) {
             return;
@@ -3270,8 +3309,10 @@ public class App {
         String newName = nameField.getText().trim();
         if (newCode.isEmpty()) {
             JOptionPane.showMessageDialog(scrollPane,
-                    codeColumn + "不能为空。",
-                    "修改失败", JOptionPane.WARNING_MESSAGE);
+                    text(masterCodeLabel(codeColumn) + "不能为空。",
+                            masterCodeLabel(codeColumn) + " cannot be empty."),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -3289,8 +3330,9 @@ public class App {
                 updateMasterReferences(connection, tableName, oldCode, newCode);
                 connection.commit();
                 JOptionPane.showMessageDialog(scrollPane,
-                        "基础资料已修改。",
-                        "修改成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("基础资料已修改。", "Master data has been modified."),
+                        text("修改成功", "Modified Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
             } catch (SQLException exception) {
                 connection.rollback();
                 throw exception;
@@ -3300,8 +3342,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
-                    "修改基础资料失败：" + exception.getMessage(),
-                    "修改失败", JOptionPane.ERROR_MESSAGE);
+                    text("修改基础资料失败：" + exception.getMessage(),
+                            "Failed to modify master data: " + exception.getMessage()),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -3344,8 +3388,12 @@ public class App {
                                            String codeColumn,
                                            String code) {
         int choice = JOptionPane.showConfirmDialog(scrollPane,
-                "确定删除" + tableName + "中编号为 " + code + " 的资料吗？",
-                "删除基础资料", JOptionPane.YES_NO_OPTION,
+                text("确定删除" + masterTableName(tableName)
+                                + "中编号为 " + code + " 的资料吗？",
+                        "Delete " + masterTableName(tableName)
+                                + " record with code " + code + "?"),
+                text("删除基础资料", "Delete Master Data"),
+                JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);
         if (choice != JOptionPane.YES_OPTION) {
             return;
@@ -3362,13 +3410,16 @@ public class App {
                 deleteColumnRows(connection, "库存表", "针号", code);
             }
             JOptionPane.showMessageDialog(scrollPane,
-                    "基础资料已删除。",
-                    "删除成功", JOptionPane.INFORMATION_MESSAGE);
+                    text("基础资料已删除。", "Master data has been deleted."),
+                    text("删除成功", "Deleted Successfully"),
+                    JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
-                    "删除基础资料失败：" + exception.getMessage(),
-                    "删除失败", JOptionPane.ERROR_MESSAGE);
+                    text("删除基础资料失败：" + exception.getMessage(),
+                            "Failed to delete master data: " + exception.getMessage()),
+                    text("删除失败", "Delete Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
