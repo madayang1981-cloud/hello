@@ -3,6 +3,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
 import java.awt.GridLayout;
+import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.GraphicsEnvironment;
 import java.awt.BorderLayout;
@@ -150,6 +151,13 @@ public class App {
         statusOperation = operation;
         statusOperationEnglish = operationEnglish;
         updateStatusTimeAndOperation();
+    }
+
+    private static void setFixedMenuButtonSize(JButton button) {
+        Dimension size = new Dimension(180, 58);
+        button.setPreferredSize(size);
+        button.setMinimumSize(size);
+        button.setMaximumSize(size);
     }
 
     public static void main(String[] args) {
@@ -451,16 +459,20 @@ public class App {
 
             try {
                 if (username.isEmpty() || password.length == 0) {
-                    JOptionPane.showMessageDialog(dialog, "请输入用户名和密码。",
-                            "登录失败", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(dialog,
+                            text("请输入用户名和密码。", "Please enter username and password."),
+                            text("登录失败", "Login Failed"),
+                            JOptionPane.WARNING_MESSAGE);
                     usernameField.setText("");
                     usernameField.requestFocusInWindow();
                     return;
                 }
 
                 if (!authenticate(username, password)) {
-                    JOptionPane.showMessageDialog(dialog, "用户名或密码错误。",
-                            "登录失败", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(dialog,
+                            text("用户名或密码错误。", "Invalid username or password."),
+                            text("登录失败", "Login Failed"),
+                            JOptionPane.WARNING_MESSAGE);
                     usernameField.setText("");
                     usernameField.requestFocusInWindow();
                     return;
@@ -471,8 +483,10 @@ public class App {
             } catch (SQLException | GeneralSecurityException exception) {
                 exception.printStackTrace();
                 JOptionPane.showMessageDialog(dialog,
-                        "登录验证失败：" + exception.getMessage(),
-                        "登录失败", JOptionPane.ERROR_MESSAGE);
+                        text("登录验证失败：" + exception.getMessage(),
+                                "Login verification failed: " + exception.getMessage()),
+                        text("登录失败", "Login Failed"),
+                        JOptionPane.ERROR_MESSAGE);
                 usernameField.setText("");
                 usernameField.requestFocusInWindow();
             } finally {
@@ -527,6 +541,21 @@ public class App {
         JButton rolloverButton = new JButton(text("年度结转", "Year-End Rollover"));
         JButton accountButton = new JButton(text("登录账号", "Accounts"));
         JButton languageButton = new JButton(text("English", "中文"));
+        setFixedMenuButtonSize(repositoryButton);
+        setFixedMenuButtonSize(needleButton);
+        setFixedMenuButtonSize(scrapButton);
+        setFixedMenuButtonSize(settleButton);
+        setFixedMenuButtonSize(reportButton);
+        setFixedMenuButtonSize(warehouseMasterButton);
+        setFixedMenuButtonSize(needleMasterButton);
+        setFixedMenuButtonSize(employeeMasterButton);
+        setFixedMenuButtonSize(todayReportButton);
+        setFixedMenuButtonSize(weekReportButton);
+        setFixedMenuButtonSize(monthReportButton);
+        setFixedMenuButtonSize(recordButton);
+        setFixedMenuButtonSize(rolloverButton);
+        setFixedMenuButtonSize(accountButton);
+        setFixedMenuButtonSize(languageButton);
         JScrollPane tableScrollPane = new JScrollPane();
         JTextField qrInputField = new JTextField();
         JPanel contentPanel = new JPanel(new BorderLayout());
@@ -666,13 +695,16 @@ public class App {
             showInventoryTable(tableScrollPane);
             qrInputField.requestFocusInWindow();
         });
-        qrInputField.setToolTipText("扫描针二维码（针号，可带针名）");
+        qrInputField.setToolTipText(text(
+                "扫描针二维码（针号，可带针名）",
+                "Scan needle QR code (needle ID, optional name)"));
         qrInputField.addActionListener(event -> {
             String scanned = qrInputField.getText().trim();
             if (scanned.isEmpty()) {
                 JOptionPane.showMessageDialog(frame,
-                        "请扫描二维码。",
-                        "输入格式错误", JOptionPane.WARNING_MESSAGE);
+                        text("请扫描二维码。", "Please scan a QR code."),
+                        text("输入格式错误", "Invalid Input"),
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
             String[] values = scanned.split(",", -1);
@@ -680,8 +712,9 @@ public class App {
             String needleName = values.length > 1 ? values[1].trim() : "";
             if (code.isEmpty()) {
                 JOptionPane.showMessageDialog(frame,
-                        "二维码中没有编号。",
-                        "输入格式错误", JOptionPane.WARNING_MESSAGE);
+                        text("二维码中没有编号。", "No code was found in the QR data."),
+                        text("输入格式错误", "Invalid Input"),
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -690,19 +723,24 @@ public class App {
                 try {
                     if (!masterCodeExists("员工表", "工号", code)) {
                         JOptionPane.showMessageDialog(frame,
-                                "工号 " + code + " 不存在，请先到“员工资料”中增加该员工。",
-                                "员工资料不存在", JOptionPane.WARNING_MESSAGE);
+                                text("工号 " + code + " 不存在，请先到“员工资料”中增加该员工。",
+                                        "Employee ID " + code + " does not exist. Add the employee in Employee Data."),
+                                text("员工资料不存在", "Employee Not Found"),
+                                JOptionPane.WARNING_MESSAGE);
                         qrInputField.setText("");
                         qrInputField.requestFocusInWindow();
                         return;
                     }
                     exchangeEmployee[0] = code;
                     exchangeStage[0] = "needle";
-                    qrInputField.setToolTipText(
-                            "换针：领针人 " + code + "，请扫描针二维码");
+                    qrInputField.setToolTipText(text(
+                            "换针：领针人 " + code + "，请扫描针二维码",
+                            "Exchange: employee " + code + ", scan needle QR code"));
                     JOptionPane.showMessageDialog(frame,
-                            "领针人工号已确认：" + code + "，请继续扫描针二维码。",
-                            "换针", JOptionPane.INFORMATION_MESSAGE);
+                            text("领针人工号已确认：" + code + "，请继续扫描针二维码。",
+                                    "Employee ID confirmed: " + code + ". Scan the needle QR code."),
+                            text("换针", "Exchange"),
+                            JOptionPane.INFORMATION_MESSAGE);
                 } catch (SQLException exception) {
                     exception.printStackTrace();
                     JOptionPane.showMessageDialog(frame,
@@ -715,9 +753,10 @@ public class App {
                     try {
                         if (!masterCodeExists("针表", "针号", needleCode)) {
                             JOptionPane.showMessageDialog(frame,
-                                    "针号 " + needleCode
-                                            + " 不存在，请先到“针资料”中增加该针。",
-                                    "针资料不存在", JOptionPane.WARNING_MESSAGE);
+                                    text("针号 " + needleCode + " 不存在，请先到“针资料”中增加该针。",
+                                            "Needle ID " + needleCode + " does not exist. Add it in Needle Data."),
+                                    text("针资料不存在", "Needle Not Found"),
+                                    JOptionPane.WARNING_MESSAGE);
                             qrInputField.setText("");
                             qrInputField.requestFocusInWindow();
                             return;
@@ -730,8 +769,9 @@ public class App {
                         return;
                     }
                     String quantityText = JOptionPane.showInputDialog(frame,
-                            "请输入入库数量（针号：" + needleCode + "）：",
-                            "批量补仓入库",
+                            text("请输入入库数量（针号：" + needleCode + "）：",
+                                    "Enter restock quantity (Needle ID: " + needleCode + "):"),
+                            text("批量补仓入库", "Batch Restock"),
                             JOptionPane.QUESTION_MESSAGE);
                     if (quantityText == null) {
                         qrInputField.setText("");
@@ -742,16 +782,20 @@ public class App {
                         int quantity = Integer.parseInt(quantityText.trim());
                         if (quantity <= 0) {
                             JOptionPane.showMessageDialog(frame,
-                                    "入库数量必须是大于 0 的整数。",
-                                    "数量错误", JOptionPane.WARNING_MESSAGE);
+                                    text("入库数量必须是大于 0 的整数。",
+                                            "Restock quantity must be an integer greater than 0."),
+                                    text("数量错误", "Invalid Quantity"),
+                                    JOptionPane.WARNING_MESSAGE);
                         } else {
                             replenish(frame, username, needleCode,
                                     needleName, quantity);
                         }
                     } catch (NumberFormatException exception) {
                         JOptionPane.showMessageDialog(frame,
-                                "请输入有效的整数数量。",
-                                "数量错误", JOptionPane.WARNING_MESSAGE);
+                                text("请输入有效的整数数量。",
+                                        "Please enter a valid integer quantity."),
+                                text("数量错误", "Invalid Quantity"),
+                                JOptionPane.WARNING_MESSAGE);
                     }
                 } else if ("换针".equals(activeAction[0])) {
                     boolean exchanged = exchange(frame, username, exchangeEmployee[0],
@@ -759,14 +803,16 @@ public class App {
                     if (exchanged) {
                         exchangeEmployee[0] = "";
                         exchangeStage[0] = "employee";
-                        qrInputField.setToolTipText(
-                                "换针完成，请扫描下一个领针人工号");
+                        qrInputField.setToolTipText(text(
+                                "换针完成，请扫描下一个领针人工号",
+                                "Exchange complete. Scan the next employee ID"));
                         qrInputField.requestFocusInWindow();
                     }
                 } else if ("报废".equals(activeAction[0])) {
                     String quantityText = JOptionPane.showInputDialog(frame,
-                            "请输入报废数量（针号：" + needleCode + "）：",
-                            "批量报废",
+                            text("请输入报废数量（针号：" + needleCode + "）：",
+                                    "Enter scrap quantity (Needle ID: " + needleCode + "):"),
+                            text("批量报废", "Batch Scrap"),
                             JOptionPane.QUESTION_MESSAGE);
                     if (quantityText == null) {
                         qrInputField.setText("");
@@ -777,16 +823,20 @@ public class App {
                         int quantity = Integer.parseInt(quantityText.trim());
                         if (quantity <= 0) {
                             JOptionPane.showMessageDialog(frame,
-                                    "报废数量必须是大于 0 的整数。",
-                                    "数量错误", JOptionPane.WARNING_MESSAGE);
+                                    text("报废数量必须是大于 0 的整数。",
+                                            "Scrap quantity must be an integer greater than 0."),
+                                    text("数量错误", "Invalid Quantity"),
+                                    JOptionPane.WARNING_MESSAGE);
                         } else {
                             scrap(frame, username, needleCode,
                                     needleName, quantity);
                         }
                     } catch (NumberFormatException exception) {
                         JOptionPane.showMessageDialog(frame,
-                                "请输入有效的整数数量。",
-                                "数量错误", JOptionPane.WARNING_MESSAGE);
+                                text("请输入有效的整数数量。",
+                                        "Please enter a valid integer quantity."),
+                                text("数量错误", "Invalid Quantity"),
+                                JOptionPane.WARNING_MESSAGE);
                     }
                 }
             }
@@ -1126,9 +1176,11 @@ public class App {
                                             ? "" : " (" + needleName + ")")
                                     + ", quantity " + quantity);
                     JOptionPane.showMessageDialog(frame,
-                            "补仓成功：" + quantity + " 条 " + needleCode
-                                    + " 已入好针仓。",
-                            "补仓入库", JOptionPane.INFORMATION_MESSAGE);
+                            text("补仓成功：" + quantity + " 条 " + needleCode + " 已入好针仓。",
+                                    "Restock complete: " + quantity + " needle(s) " + needleCode
+                                            + " added to the good warehouse."),
+                            text("补仓入库", "Restock"),
+                            JOptionPane.INFORMATION_MESSAGE);
                 } catch (SQLException exception) {
                     connection.rollback();
                     throw exception;
@@ -1139,8 +1191,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "补仓失败：" + exception.getMessage(),
-                    "补仓入库", JOptionPane.ERROR_MESSAGE);
+                    text("补仓失败：" + exception.getMessage(),
+                            "Restock failed: " + exception.getMessage()),
+                    text("补仓入库", "Restock"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -1151,26 +1205,30 @@ public class App {
             if (employeeCode == null || employeeCode.trim().isEmpty()) {
                 if (frame != null) {
                     JOptionPane.showMessageDialog(frame,
-                            "换针前必须先扫描领针人工号。",
-                            "换针", JOptionPane.WARNING_MESSAGE);
+                            text("换针前必须先扫描领针人工号。",
+                                    "Scan the employee ID before exchanging a needle."),
+                            text("换针", "Exchange"),
+                            JOptionPane.WARNING_MESSAGE);
                 }
                 return false;
             }
             if (!masterCodeExists("员工表", "工号", employeeCode)) {
                 if (frame != null) {
                     JOptionPane.showMessageDialog(frame,
-                            "工号 " + employeeCode
-                                    + " 不存在，请先到“员工资料”中增加该员工。",
-                            "员工资料不存在", JOptionPane.WARNING_MESSAGE);
+                            text("工号 " + employeeCode + " 不存在，请先到“员工资料”中增加该员工。",
+                                    "Employee ID " + employeeCode + " does not exist. Add it in Employee Data."),
+                            text("员工资料不存在", "Employee Not Found"),
+                            JOptionPane.WARNING_MESSAGE);
                 }
                 return false;
             }
             if (!masterCodeExists("针表", "针号", needleCode)) {
                 if (frame != null) {
                     JOptionPane.showMessageDialog(frame,
-                            "针号 " + needleCode
-                                    + " 不存在，请先到“针资料”中增加该针。",
-                            "针资料不存在", JOptionPane.WARNING_MESSAGE);
+                            text("针号 " + needleCode + " 不存在，请先到“针资料”中增加该针。",
+                                    "Needle ID " + needleCode + " does not exist. Add it in Needle Data."),
+                            text("针资料不存在", "Needle Not Found"),
+                            JOptionPane.WARNING_MESSAGE);
                 }
                 return false;
             }
@@ -1180,8 +1238,10 @@ public class App {
                     int goodStock = getStock(connection, needleCode, "G");
                     if (goodStock <= 0) {
                         JOptionPane.showMessageDialog(frame,
-                                "好针仓库存不足，针号：" + needleCode,
-                                "库存不足，请补仓", JOptionPane.WARNING_MESSAGE);
+                                text("好针仓库存不足，针号：" + needleCode,
+                                        "Good warehouse stock is insufficient. Needle ID: " + needleCode),
+                                text("库存不足，请补仓", "Insufficient Stock"),
+                                JOptionPane.WARNING_MESSAGE);
                         connection.rollback();
                         return false;
                     }
@@ -1205,9 +1265,12 @@ public class App {
                                             ? "" : " (" + needleNameText + ")")
                                     + ", quantity 1");
                     JOptionPane.showMessageDialog(frame,
-                            "换针完成：领针人工号 " + employeeCode
+                            text("换针完成：领针人工号 " + employeeCode
                                     + "，好针出库 1，坏针入库 1。",
-                            "换针", JOptionPane.INFORMATION_MESSAGE);
+                                    "Exchange complete: employee ID " + employeeCode
+                                            + ", 1 good needle issued and 1 bad needle received."),
+                            text("换针", "Exchange"),
+                            JOptionPane.INFORMATION_MESSAGE);
                     return true;
                 } catch (SQLException exception) {
                     connection.rollback();
@@ -1219,8 +1282,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "换针失败：" + exception.getMessage(),
-                    "换针", JOptionPane.ERROR_MESSAGE);
+                    text("换针失败：" + exception.getMessage(),
+                            "Exchange failed: " + exception.getMessage()),
+                    text("换针", "Exchange"),
+                    JOptionPane.ERROR_MESSAGE);
         }
         return false;
     }
@@ -1237,9 +1302,10 @@ public class App {
             if (!masterCodeExists("针表", "针号", needleCode)) {
                 if (frame != null) {
                     JOptionPane.showMessageDialog(frame,
-                            "针号 " + needleCode
-                                    + " 不存在，请先到“针资料”中增加该针。",
-                            "针资料不存在", JOptionPane.WARNING_MESSAGE);
+                            text("针号 " + needleCode + " 不存在，请先到“针资料”中增加该针。",
+                                    "Needle ID " + needleCode + " does not exist. Add it in Needle Data."),
+                            text("针资料不存在", "Needle Not Found"),
+                            JOptionPane.WARNING_MESSAGE);
                 }
                 return;
             }
@@ -1249,10 +1315,14 @@ public class App {
                     int badStock = getStock(connection, needleCode, "B");
                     if (badStock < quantity) {
                         JOptionPane.showMessageDialog(frame,
-                                "坏针仓库存不足，针号：" + needleCode
-                                        + "，需要 " + quantity
-                                        + " 条，当前有 " + badStock + " 条。",
-                                "库存不足", JOptionPane.WARNING_MESSAGE);
+                                text("坏针仓库存不足，针号：" + needleCode
+                                                + "，需要 " + quantity
+                                                + " 条，当前有 " + badStock + " 条。",
+                                        "Bad warehouse stock is insufficient. Needle ID: " + needleCode
+                                                + ", required " + quantity
+                                                + ", available " + badStock + "."),
+                                text("库存不足", "Insufficient Stock"),
+                                JOptionPane.WARNING_MESSAGE);
                         connection.rollback();
                         return;
                     }
@@ -1270,9 +1340,12 @@ public class App {
                                             ? "" : " (" + needleName + ")")
                                     + ", quantity " + quantity);
                     JOptionPane.showMessageDialog(frame,
-                            "报废完成：坏针出库 " + quantity
+                            text("报废完成：坏针出库 " + quantity
                                     + "，报废入库 " + quantity + "。",
-                            "报废", JOptionPane.INFORMATION_MESSAGE);
+                                    "Scrap complete: " + quantity + " bad needle(s) issued"
+                                            + " and " + quantity + " scrap needle(s) received."),
+                            text("报废", "Scrap"),
+                            JOptionPane.INFORMATION_MESSAGE);
                 } catch (SQLException exception) {
                     connection.rollback();
                     throw exception;
@@ -1283,8 +1356,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "报废失败：" + exception.getMessage(),
-                    "报废", JOptionPane.ERROR_MESSAGE);
+                    text("报废失败：" + exception.getMessage(),
+                            "Scrap failed: " + exception.getMessage()),
+                    text("报废", "Scrap"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -1407,23 +1482,29 @@ public class App {
             String username = accountTableView.getModel()
                     .getValueAt(modelRow, 0).toString();
             int choice = JOptionPane.showConfirmDialog(dialog,
-                    "确定删除普通换针员账号：" + username + " 吗？",
-                    "删除账号", JOptionPane.YES_NO_OPTION,
+                    text("确定删除普通换针员账号：" + username + " 吗？",
+                            "Delete operator account " + username + "?"),
+                    text("删除账号", "Delete Account"),
+                    JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE);
             if (choice != JOptionPane.YES_OPTION) {
                 return;
             }
             if (deleteOperatorAccount(username)) {
                 JOptionPane.showMessageDialog(dialog,
-                        "账号已删除：" + username,
-                        "删除成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("账号已删除：" + username,
+                                "Account deleted: " + username),
+                        text("删除成功", "Deleted Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
                 accountTableRef[0] = showAccountTable(accountTable, isAdmin, currentOperator);
                 bindAccountSelection(accountTableRef[0], deleteButton, modifyButton, isAdmin, currentOperator);
                 deleteButton.setEnabled(false);
             } else {
                 JOptionPane.showMessageDialog(dialog,
-                        "只能删除普通换针员账号。",
-                        "删除失败", JOptionPane.WARNING_MESSAGE);
+                        text("只能删除普通换针员账号。",
+                                "Only operator accounts can be deleted."),
+                        text("删除失败", "Delete Failed"),
+                        JOptionPane.WARNING_MESSAGE);
             }
         });
 
@@ -1434,29 +1515,35 @@ public class App {
             try {
                 if (username.isEmpty()) {
                     JOptionPane.showMessageDialog(dialog,
-                            "请输入用户名。",
-                            "添加账号", JOptionPane.WARNING_MESSAGE);
+                            text("请输入用户名。", "Please enter a username."),
+                            text("添加账号", "Add Account"),
+                            JOptionPane.WARNING_MESSAGE);
                     usernameField.requestFocusInWindow();
                     return;
                 }
                 if (password.length == 0) {
                     JOptionPane.showMessageDialog(dialog,
-                            "请输入密码。",
-                            "添加账号", JOptionPane.WARNING_MESSAGE);
+                            text("请输入密码。", "Please enter a password."),
+                            text("添加账号", "Add Account"),
+                            JOptionPane.WARNING_MESSAGE);
                     passwordField.requestFocusInWindow();
                     return;
                 }
                 if (!Arrays.equals(password, confirmPassword)) {
                     JOptionPane.showMessageDialog(dialog,
-                            "两次输入的密码不一致。",
-                            "添加账号", JOptionPane.WARNING_MESSAGE);
+                            text("两次输入的密码不一致。",
+                                    "The two passwords do not match."),
+                            text("添加账号", "Add Account"),
+                            JOptionPane.WARNING_MESSAGE);
                     confirmPasswordField.requestFocusInWindow();
                     return;
                 }
                 if (addLoginAccount(username, password)) {
                     JOptionPane.showMessageDialog(dialog,
-                            "登录账号已添加：" + username,
-                            "添加成功", JOptionPane.INFORMATION_MESSAGE);
+                            text("登录账号已添加：" + username,
+                                    "Account added: " + username),
+                            text("添加成功", "Added Successfully"),
+                            JOptionPane.INFORMATION_MESSAGE);
                     usernameField.setText("");
                     passwordField.setText("");
                     confirmPasswordField.setText("");
@@ -1466,15 +1553,19 @@ public class App {
                     usernameField.requestFocusInWindow();
                 } else {
                     JOptionPane.showMessageDialog(dialog,
-                            "用户名已存在。",
-                            "添加账号", JOptionPane.WARNING_MESSAGE);
+                            text("用户名已存在。",
+                                    "The username already exists."),
+                            text("添加账号", "Add Account"),
+                            JOptionPane.WARNING_MESSAGE);
                     usernameField.requestFocusInWindow();
                 }
             } catch (SQLException | GeneralSecurityException exception) {
                 exception.printStackTrace();
                 JOptionPane.showMessageDialog(dialog,
-                        "添加账号失败：" + exception.getMessage(),
-                        "添加账号", JOptionPane.ERROR_MESSAGE);
+                        text("添加账号失败：" + exception.getMessage(),
+                                "Failed to add account: " + exception.getMessage()),
+                        text("添加账号", "Add Account"),
+                        JOptionPane.ERROR_MESSAGE);
             } finally {
                 Arrays.fill(password, '\0');
                 Arrays.fill(confirmPassword, '\0');
@@ -1487,8 +1578,10 @@ public class App {
                 int viewRow = accountTableRef[0].getSelectedRow();
                 if (viewRow < 0) {
                     JOptionPane.showMessageDialog(dialog,
-                            "请选择要修改密码的账号。",
-                            "修改密码", JOptionPane.WARNING_MESSAGE);
+                            text("请选择要修改密码的账号。",
+                                    "Select an account to change its password."),
+                            text("修改密码", "Change Password"),
+                            JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 int modelRow = accountTableRef[0].convertRowIndexToModel(viewRow);
@@ -1503,35 +1596,45 @@ public class App {
             try {
                 if (password.length == 0) {
                     JOptionPane.showMessageDialog(dialog,
-                            "请输入新密码。",
-                            "修改密码", JOptionPane.WARNING_MESSAGE);
+                            text("请输入新密码。",
+                                    "Please enter a new password."),
+                            text("修改密码", "Change Password"),
+                            JOptionPane.WARNING_MESSAGE);
                     passwordField.requestFocusInWindow();
                     return;
                 }
                 if (!Arrays.equals(password, confirmPassword)) {
                     JOptionPane.showMessageDialog(dialog,
-                            "两次输入的密码不一致。",
-                            "修改密码", JOptionPane.WARNING_MESSAGE);
+                            text("两次输入的密码不一致。",
+                                    "The two passwords do not match."),
+                            text("修改密码", "Change Password"),
+                            JOptionPane.WARNING_MESSAGE);
                     confirmPasswordField.requestFocusInWindow();
                     return;
                 }
                 if (updateLoginPassword(username, password)) {
                     JOptionPane.showMessageDialog(dialog,
-                            "已修改账号密码：" + username,
-                            "修改成功", JOptionPane.INFORMATION_MESSAGE);
+                            text("已修改账号密码：" + username,
+                                    "Password changed for account: " + username),
+                            text("修改成功", "Modified Successfully"),
+                            JOptionPane.INFORMATION_MESSAGE);
                     passwordField.setText("");
                     confirmPasswordField.setText("");
                     usernameField.requestFocusInWindow();
                 } else {
                     JOptionPane.showMessageDialog(dialog,
-                            "账号不存在：" + username,
-                            "修改失败", JOptionPane.WARNING_MESSAGE);
+                            text("账号不存在：" + username,
+                                    "Account does not exist: " + username),
+                            text("修改失败", "Modify Failed"),
+                            JOptionPane.WARNING_MESSAGE);
                 }
             } catch (SQLException | GeneralSecurityException exception) {
                 exception.printStackTrace();
                 JOptionPane.showMessageDialog(dialog,
-                        "修改密码失败：" + exception.getMessage(),
-                        "修改失败", JOptionPane.ERROR_MESSAGE);
+                        text("修改密码失败：" + exception.getMessage(),
+                                "Failed to change password: " + exception.getMessage()),
+                        text("修改失败", "Modify Failed"),
+                        JOptionPane.ERROR_MESSAGE);
             } finally {
                 Arrays.fill(password, '\0');
                 Arrays.fill(confirmPassword, '\0');
@@ -2005,7 +2108,8 @@ public class App {
         table.getTableHeader().setReorderingAllowed(false);
 
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem exportItem = new JMenuItem("导出换针记录 CSV");
+        JMenuItem exportItem = new JMenuItem(
+                text("导出换针记录 CSV", "Export Exchange Records CSV"));
         popupMenu.add(exportItem);
         table.addMouseListener(new MouseAdapter() {
             @Override
@@ -2095,9 +2199,9 @@ public class App {
         table.setAutoCreateRowSorter(true);
 
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem modifyItem = new JMenuItem("修改记录");
-        JMenuItem deleteItem = new JMenuItem("删除记录");
-        JMenuItem exportItem = new JMenuItem("导出记录 CSV");
+        JMenuItem modifyItem = new JMenuItem(text("修改记录", "Modify Record"));
+        JMenuItem deleteItem = new JMenuItem(text("删除记录", "Delete Record"));
+        JMenuItem exportItem = new JMenuItem(text("导出记录 CSV", "Export Records CSV"));
         boolean isAdmin = isAdminAccount(currentOperator);
         modifyItem.setEnabled(isAdmin);
         deleteItem.setEnabled(isAdmin);
@@ -2190,8 +2294,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "无法读取记录：" + exception.getMessage(),
-                    "修改失败", JOptionPane.ERROR_MESSAGE);
+                    text("无法读取记录：" + exception.getMessage(),
+                            "Unable to read record: " + exception.getMessage()),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -2202,21 +2308,23 @@ public class App {
         JTextField employeeField = new JTextField(employeeCode == null ? "" : employeeCode);
         JTextField quantityField = new JTextField(Integer.toString(quantity));
         JTextField operatorField = new JTextField(operator);
-        panel.add(new JLabel("操作（补仓入库/换针/报废）："));
+        panel.add(new JLabel(text("操作（补仓入库/换针/报废）：",
+                "Action (Restock/Exchange/Scrap):")));
         panel.add(actionField);
-        panel.add(new JLabel("操作时间："));
+        panel.add(new JLabel(text("操作时间：", "Time:")));
         panel.add(timeField);
-        panel.add(new JLabel("针号："));
+        panel.add(new JLabel(text("针号：", "Needle ID:")));
         panel.add(needleField);
-        panel.add(new JLabel("工号："));
+        panel.add(new JLabel(text("工号：", "Employee ID:")));
         panel.add(employeeField);
-        panel.add(new JLabel("数量："));
+        panel.add(new JLabel(text("数量：", "Quantity:")));
         panel.add(quantityField);
-        panel.add(new JLabel("操作员："));
+        panel.add(new JLabel(text("操作员：", "Operator:")));
         panel.add(operatorField);
 
         int choice = JOptionPane.showConfirmDialog(frame, panel,
-                "修改记录 #" + recordId, JOptionPane.OK_CANCEL_OPTION,
+                text("修改记录 #" + recordId, "Modify Record #" + recordId),
+                JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (choice != JOptionPane.OK_OPTION) {
             return;
@@ -2235,22 +2343,28 @@ public class App {
             }
         } catch (NumberFormatException exception) {
             JOptionPane.showMessageDialog(frame,
-                    "数量必须是大于 0 的整数。",
-                    "修改失败", JOptionPane.WARNING_MESSAGE);
+                    text("数量必须是大于 0 的整数。",
+                            "Quantity must be an integer greater than 0."),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (!"补仓入库".equals(newAction)
                 && !"换针".equals(newAction)
                 && !"报废".equals(newAction)) {
             JOptionPane.showMessageDialog(frame,
-                    "操作只能是：补仓入库、换针或报废。",
-                    "修改失败", JOptionPane.WARNING_MESSAGE);
+                    text("操作只能是：补仓入库、换针或报废。",
+                            "Action must be Restock, Exchange, or Scrap."),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         if ("换针".equals(newAction) && newEmployee.isEmpty()) {
             JOptionPane.showMessageDialog(frame,
-                    "换针记录必须填写工号。",
-                    "修改失败", JOptionPane.WARNING_MESSAGE);
+                    text("换针记录必须填写工号。",
+                            "Exchange records require an employee ID."),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -2287,8 +2401,10 @@ public class App {
                 rebuildInventory(connection);
                 connection.commit();
                 JOptionPane.showMessageDialog(frame,
-                        "记录已修改，库存已重新核算。",
-                        "修改成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("记录已修改，库存已重新核算。",
+                                "Record modified; inventory recalculated."),
+                        text("修改成功", "Modified Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
             } catch (SQLException exception) {
                 connection.rollback();
                 throw exception;
@@ -2298,15 +2414,19 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "修改记录失败：" + exception.getMessage(),
-                    "修改失败", JOptionPane.ERROR_MESSAGE);
+                    text("修改记录失败：" + exception.getMessage(),
+                            "Failed to modify record: " + exception.getMessage()),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private static void deleteMovementRecord(JFrame frame, int recordId) {
         int choice = JOptionPane.showConfirmDialog(frame,
-                "确定删除记录 #" + recordId + " 吗？库存会同步重新核算。",
-                "删除操作记录", JOptionPane.YES_NO_OPTION,
+                text("确定删除记录 #" + recordId + " 吗？库存会同步重新核算。",
+                        "Delete record #" + recordId + "? Inventory will be recalculated."),
+                text("删除操作记录", "Delete Operation Record"),
+                JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);
         if (choice != JOptionPane.YES_OPTION) {
             return;
@@ -2323,8 +2443,10 @@ public class App {
                 rebuildInventory(connection);
                 connection.commit();
                 JOptionPane.showMessageDialog(frame,
-                        "记录已删除，库存已同步。",
-                        "删除成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("记录已删除，库存已同步。",
+                                "Record deleted; inventory synchronized."),
+                        text("删除成功", "Deleted Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
             } catch (SQLException exception) {
                 connection.rollback();
                 throw exception;
@@ -2334,8 +2456,10 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(frame,
-                    "删除记录失败：" + exception.getMessage(),
-                    "删除失败", JOptionPane.ERROR_MESSAGE);
+                    text("删除记录失败：" + exception.getMessage(),
+                            "Failed to delete record: " + exception.getMessage()),
+                    text("删除失败", "Delete Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -2791,10 +2915,14 @@ public class App {
         table.getTableHeader().setReorderingAllowed(false);
 
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem importInventoryItem = new JMenuItem("导入库存 CSV");
-        JMenuItem modifyStockItem = new JMenuItem("修改库存");
-        JMenuItem deleteStockItem = new JMenuItem("删除针库存");
-        JMenuItem auditItem = new JMenuItem("查看库存变动记录");
+        JMenuItem importInventoryItem = new JMenuItem(
+                text("导入库存 CSV", "Import Inventory CSV"));
+        JMenuItem modifyStockItem = new JMenuItem(
+                text("修改库存", "Modify Stock"));
+        JMenuItem deleteStockItem = new JMenuItem(
+                text("删除针库存", "Delete Needle Stock"));
+        JMenuItem auditItem = new JMenuItem(
+                text("查看库存变动记录", "View Inventory Audit"));
         boolean isAdmin = isAdminAccount(currentOperator);
         importInventoryItem.setEnabled(isAdmin);
         modifyStockItem.setEnabled(isAdmin);
@@ -2874,15 +3002,17 @@ public class App {
         } catch (SQLException exception) {
             exception.printStackTrace();
         }
-        panel.add(new JLabel("好针仓："));
+        panel.add(new JLabel(text("好针仓：", "Good Warehouse:")));
         panel.add(goodField);
-        panel.add(new JLabel("坏针仓："));
+        panel.add(new JLabel(text("坏针仓：", "Bad Warehouse:")));
         panel.add(badField);
-        panel.add(new JLabel("报废仓："));
+        panel.add(new JLabel(text("报废仓：", "Scrap Warehouse:")));
         panel.add(scrapField);
 
         int choice = JOptionPane.showConfirmDialog(scrollPane, panel,
-                "修改针库存：" + needleCode, JOptionPane.OK_CANCEL_OPTION,
+                text("修改针库存：" + needleCode,
+                        "Modify Needle Stock: " + needleCode),
+                JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (choice != JOptionPane.OK_OPTION) {
             return;
@@ -2921,20 +3051,25 @@ public class App {
                     connection.setAutoCommit(true);
                 }
                 JOptionPane.showMessageDialog(scrollPane,
-                        "针库存已修改。",
-                        "修改成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("针库存已修改。", "Needle stock has been modified."),
+                        text("修改成功", "Modified Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
             } catch (SQLException exception) {
                 throw exception;
             }
         } catch (NumberFormatException exception) {
             JOptionPane.showMessageDialog(scrollPane,
-                    "库存数量必须是大于等于 0 的整数。",
-                    "修改失败", JOptionPane.WARNING_MESSAGE);
+                    text("库存数量必须是大于等于 0 的整数。",
+                            "Stock quantity must be an integer greater than or equal to 0."),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.WARNING_MESSAGE);
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
-                    "修改库存失败：" + exception.getMessage(),
-                    "修改失败", JOptionPane.ERROR_MESSAGE);
+                    text("修改库存失败：" + exception.getMessage(),
+                            "Failed to modify stock: " + exception.getMessage()),
+                    text("修改失败", "Modify Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -3003,7 +3138,8 @@ public class App {
         table.getTableHeader().setReorderingAllowed(false);
         table.setAutoCreateRowSorter(true);
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem exportItem = new JMenuItem("导出库存变动记录 CSV");
+        JMenuItem exportItem = new JMenuItem(
+                text("导出库存变动记录 CSV", "Export Inventory Audit CSV"));
         popupMenu.add(exportItem);
         table.addMouseListener(new MouseAdapter() {
             @Override
@@ -3029,8 +3165,10 @@ public class App {
 
     private static void deleteInventoryStock(JScrollPane scrollPane, String needleCode) {
         int choice = JOptionPane.showConfirmDialog(scrollPane,
-                "确定删除针 " + needleCode + " 的库存吗？",
-                "删除库存", JOptionPane.YES_NO_OPTION,
+                text("确定删除针 " + needleCode + " 的库存吗？",
+                        "Delete stock for needle " + needleCode + "?"),
+                text("删除库存", "Delete Stock"),
+                JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);
         if (choice != JOptionPane.YES_OPTION) {
             return;
@@ -3057,13 +3195,16 @@ public class App {
                 connection.setAutoCommit(true);
             }
             JOptionPane.showMessageDialog(scrollPane,
-                    "针库存已删除。",
-                    "删除成功", JOptionPane.INFORMATION_MESSAGE);
+                    text("针库存已删除。", "Needle stock has been deleted."),
+                    text("删除成功", "Deleted Successfully"),
+                    JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
-                    "删除库存失败：" + exception.getMessage(),
-                    "删除失败", JOptionPane.ERROR_MESSAGE);
+                    text("删除库存失败：" + exception.getMessage(),
+                            "Failed to delete stock: " + exception.getMessage()),
+                    text("删除失败", "Delete Failed"),
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -3116,7 +3257,8 @@ public class App {
         table.setRowHeight(24);
         table.getTableHeader().setReorderingAllowed(false);
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem deleteItem = new JMenuItem("删除结算记录");
+        JMenuItem deleteItem = new JMenuItem(
+                text("删除结算记录", "Delete Settlement Record"));
         deleteItem.setEnabled(isAdminAccount(currentOperator));
         popupMenu.add(deleteItem);
         table.addMouseListener(new MouseAdapter() {
@@ -3152,9 +3294,12 @@ public class App {
                     table.getModel().getValueAt(modelRow, 0).toString());
             String needleCode = table.getModel().getValueAt(modelRow, 1).toString();
             int choice = JOptionPane.showConfirmDialog(frame,
-                    "确定删除针号 " + needleCode + " 的结算记录 #"
-                            + settlementId + " 吗？",
-                    "删除结算记录", JOptionPane.YES_NO_OPTION,
+                    text("确定删除针号 " + needleCode + " 的结算记录 #"
+                                    + settlementId + " 吗？",
+                            "Delete settlement record #" + settlementId
+                                    + " for needle " + needleCode + "?"),
+                    text("删除结算记录", "Delete Settlement Record"),
+                    JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE);
             if (choice != JOptionPane.YES_OPTION) {
                 return;
@@ -3165,14 +3310,17 @@ public class App {
                 statement.setInt(1, settlementId);
                 statement.executeUpdate();
                 JOptionPane.showMessageDialog(frame,
-                        "结算记录已删除。",
-                        "删除成功", JOptionPane.INFORMATION_MESSAGE);
+                        text("结算记录已删除。", "Settlement record deleted."),
+                        text("删除成功", "Deleted Successfully"),
+                        JOptionPane.INFORMATION_MESSAGE);
                 showSettlementTable(frame, scrollPane);
             } catch (SQLException exception) {
                 exception.printStackTrace();
                 JOptionPane.showMessageDialog(frame,
-                        "删除结算记录失败：" + exception.getMessage(),
-                        "删除失败", JOptionPane.ERROR_MESSAGE);
+                        text("删除结算记录失败：" + exception.getMessage(),
+                                "Failed to delete settlement record: " + exception.getMessage()),
+                        text("删除失败", "Delete Failed"),
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
         scrollPane.setViewportView(table);
