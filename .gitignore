@@ -1,0 +1,9 @@
+accounts.db
+accounts.db-journal
+*.db
+*.lock
+.hello-app.lock
+target/
+bin/
+*.class
+*.csv

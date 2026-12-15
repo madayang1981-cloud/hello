@@ -1,0 +1,317 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "java (build)",
+			"paths": [
+				"${workspace}"
+			],
+			"isFullBuild": false,
+			"group": "build",
+			"problemMatcher": [],
+			"label": "java (build): Build Workspace",
+			"detail": "$(tools) Build all the Java projects in workspace."
+		},
+		{
+			"label": "Check GitHub and Git status",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"gh auth status; git status --short --branch"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Initialize and commit project",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"git init; git status --short --branch; git config user.name; git config user.email"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Git and GitHub CLI",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"winget install --id Git.Git -e --accept-package-agreements --accept-source-agreements; winget install --id GitHub.cli -e --accept-package-agreements --accept-source-agreements"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install GitHub tools via winget",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"winget install --id Git.Git -e --accept-package-agreements --accept-source-agreements & winget install --id GitHub.cli -e --accept-package-agreements --accept-source-agreements"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check GitHub CLI auth",
+			"type": "shell",
+			"command": "C:\\Program Files\\GitHub CLI\\gh.exe",
+			"args": [
+				"auth",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check installed GitHub tools",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"where git 2>nul & where gh 2>nul & winget list --id Git.Git --id GitHub.cli"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Locate Git tools",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"where git & where gh"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install GitHub CLI",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"winget install --id GitHub.cli -e --accept-package-agreements --accept-source-agreements"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check GitHub auth and Git",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"\"C:\\Program Files\\GitHub CLI\\gh.exe\" auth status & \"C:\\Program Files\\Git\\cmd\\git.exe\" --version"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "GitHub authentication status",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& 'C:\\Program Files\\GitHub CLI\\gh.exe' auth status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Git version check",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& 'C:\\Program Files\\Git\\cmd\\git.exe' --version"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Resolve short paths",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"for %I in (\"C:\\Program Files\\GitHub CLI\\gh.exe\") do @echo GH=%~sI & for %I in (\"C:\\Program Files\\Git\\cmd\\git.exe\") do @echo GIT=%~sI"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "List tool short names",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"dir /x C:\\Progra~1 | findstr /i \"Git\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check GitHub login",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"auth",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Log in to GitHub",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"auth",
+				"login",
+				"--web",
+				"--git-protocol",
+				"https"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Complete GitHub web login",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"echo Y|C:\\PROGRA~1\\GITHUB~1\\gh.exe auth login --web --git-protocol https"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify GitHub auth",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"auth",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Restart GitHub login",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"echo Y|C:\\PROGRA~1\\GITHUB~1\\gh.exe auth login --web --git-protocol https"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retry GitHub login",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"echo Y|C:\\PROGRA~1\\GITHUB~1\\gh.exe auth login --web --git-protocol https"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify authorization",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"auth",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Initialize and commit Git project",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"C:\\PROGRA~1\\GIT\\cmd\\git.exe init && C:\\PROGRA~1\\GIT\\cmd\\git.exe config user.name \"Copilot\" && C:\\PROGRA~1\\GIT\\cmd\\git.exe config user.email \"223556219+Copilot@users.noreply.github.com\" && C:\\PROGRA~1\\GIT\\cmd\\git.exe add . && C:\\PROGRA~1\\GIT\\cmd\\git.exe diff --cached --stat && C:\\PROGRA~1\\GIT\\cmd\\git.exe commit -m \"Add needle inventory application\" -m \"Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Initialize Git repository",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"init"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Configure Git identity",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"config",
+				"user.name",
+				"Copilot"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Configure Git email",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"config",
+				"user.email",
+				"223556219+Copilot@users.noreply.github.com"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Add project files",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"add",
+				"."
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
