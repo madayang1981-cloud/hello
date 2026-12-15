@@ -76,6 +76,7 @@ public class App {
     private static JLabel statusLeftLabel;
     private static JLabel statusRightLabel;
     private static String statusOperation = "等待操作";
+    private static String statusOperationEnglish = "Waiting";
     private static Timer statusTimer;
     private static FileChannel instanceChannel;
     private static FileLock instanceLock;
@@ -88,9 +89,11 @@ public class App {
         if (statusLeftLabel == null) {
             return;
         }
-        String role = isAdminAccount(username) ? "管理员" : "普通换针员";
+        String role = isAdminAccount(username)
+                ? text("管理员", "Administrator")
+                : text("普通换针员", "Operator");
         statusLeftLabel.setText("WECHAT:yy136824586956  |  "
-                + role + "：" + username);
+                + role + text("：", ": ") + username);
     }
 
     private static void updateStatusTimeAndOperation() {
@@ -99,11 +102,14 @@ public class App {
         }
         String time = LocalDateTime.now().format(
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        statusRightLabel.setText(time + "  |  " + statusOperation);
+        statusRightLabel.setText(time + "  |  "
+                + (englishLanguage ? statusOperationEnglish : statusOperation));
     }
 
-    private static void setStatusOperation(String operation) {
+    private static void setStatusOperation(String operation,
+                                           String operationEnglish) {
         statusOperation = operation;
+        statusOperationEnglish = operationEnglish;
         updateStatusTimeAndOperation();
     }
 
@@ -614,6 +620,10 @@ public class App {
             qrInputField.setToolTipText(text(
                     "换针：请先扫描领针人工号",
                     "Exchange: scan employee ID first"));
+            statusOperation = "等待操作";
+            statusOperationEnglish = "Waiting";
+            updateStatusAccount(username);
+            updateStatusTimeAndOperation();
             showInventoryTable(tableScrollPane);
             qrInputField.requestFocusInWindow();
         });
@@ -1071,7 +1081,11 @@ public class App {
                     setStatusOperation("入库：" + needleCode
                             + (needleName == null || needleName.isEmpty()
                                     ? "" : "（" + needleName + "）")
-                            + "，数量 " + quantity + " 根");
+                            + "，数量 " + quantity + " 根",
+                            "Restocked: " + needleCode
+                                    + (needleName == null || needleName.isEmpty()
+                                            ? "" : " (" + needleName + ")")
+                                    + ", quantity " + quantity);
                     JOptionPane.showMessageDialog(frame,
                             "补仓成功：" + quantity + " 条 " + needleCode
                                     + " 已入好针仓。",
@@ -1145,7 +1159,12 @@ public class App {
                             + "（" + employeeCode + "），针 " + needleCode
                             + (needleNameText.isEmpty()
                                     ? "" : "（" + needleNameText + "）")
-                            + "，数量 1 根");
+                            + "，数量 1 根",
+                            "Exchange: employee " + employeeName
+                                    + " (" + employeeCode + "), needle " + needleCode
+                                    + (needleNameText.isEmpty()
+                                            ? "" : " (" + needleNameText + ")")
+                                    + ", quantity 1");
                     JOptionPane.showMessageDialog(frame,
                             "换针完成：领针人工号 " + employeeCode
                                     + "，好针出库 1，坏针入库 1。",
@@ -1206,7 +1225,11 @@ public class App {
                     setStatusOperation("报废：" + needleCode
                             + (needleName == null || needleName.isEmpty()
                                     ? "" : "（" + needleName + "）")
-                            + "，数量 " + quantity + " 根");
+                            + "，数量 " + quantity + " 根",
+                            "Scrapped: " + needleCode
+                                    + (needleName == null || needleName.isEmpty()
+                                            ? "" : " (" + needleName + ")")
+                                    + ", quantity " + quantity);
                     JOptionPane.showMessageDialog(frame,
                             "报废完成：坏针出库 " + quantity
                                     + "，报废入库 " + quantity + "。",
@@ -1287,35 +1310,37 @@ public class App {
     }
 
     private static void showAccountDialog(JFrame frame) {
-        JDialog dialog = new JDialog(frame, "登录账号管理", true);
+        JDialog dialog = new JDialog(frame,
+                text("登录账号管理", "Account Management"), true);
         JPanel panel = new JPanel(new BorderLayout(8, 8));
 
         JPanel inputPanel = new JPanel(new GridLayout(4, 2, 6, 6));
         JTextField usernameField = new JTextField();
         JPasswordField passwordField = new JPasswordField();
         JPasswordField confirmPasswordField = new JPasswordField();
-        JButton addButton = new JButton("添加账号");
-        JButton modifyButton = new JButton("修改账号");
-        JButton deleteButton = new JButton("删除账号");
-        JButton importButton = new JButton("CSV 导入");
-        JButton closeButton = new JButton("关闭");
+        JButton addButton = new JButton(text("添加账号", "Add Account"));
+        JButton modifyButton = new JButton(text("修改账号", "Change Password"));
+        JButton deleteButton = new JButton(text("删除账号", "Delete Account"));
+        JButton importButton = new JButton(text("CSV 导入", "Import CSV"));
+        JButton closeButton = new JButton(text("关闭", "Close"));
         boolean isAdmin = isAdminAccount(currentOperator);
         modifyButton.setEnabled(!isAdmin);
         deleteButton.setEnabled(false);
         importButton.setEnabled(isAdmin);
         importButton.setToolTipText(
-                "CSV格式：登录账号,密码,角色（角色可为管理员或普通换针员）");
+                text("CSV格式：登录账号,密码,角色（角色可为管理员或普通换针员）",
+                        "CSV format: account,password,role (administrator or operator)"));
         if (!isAdmin) {
             addButton.setEnabled(false);
             usernameField.setText(currentOperator);
             usernameField.setEnabled(false);
         }
 
-        inputPanel.add(new JLabel("用户名："));
+        inputPanel.add(new JLabel(text("用户名：", "Username:")));
         inputPanel.add(usernameField);
-        inputPanel.add(new JLabel("密码："));
+        inputPanel.add(new JLabel(text("密码：", "Password:")));
         inputPanel.add(passwordField);
-        inputPanel.add(new JLabel("确认密码："));
+        inputPanel.add(new JLabel(text("确认密码：", "Confirm Password:")));
         inputPanel.add(confirmPasswordField);
         inputPanel.add(addButton);
         inputPanel.add(modifyButton);
@@ -1657,7 +1682,8 @@ public class App {
     private static JTable showAccountTable(JScrollPane scrollPane,
                                            boolean isAdmin,
                                            String currentUsername) {
-        Vector<String> columns = new Vector<>(Arrays.asList("用户名", "角色"));
+        Vector<String> columns = new Vector<>(Arrays.asList(
+                text("用户名", "Username"), text("角色", "Role")));
         Vector<Vector<Object>> rows = new Vector<>();
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
              PreparedStatement statement = connection.prepareStatement(
@@ -1673,7 +1699,9 @@ public class App {
                     Vector<Object> row = new Vector<>();
                     row.add(result.getString("username"));
                     String role = result.getString("role");
-                    row.add("admin".equals(role) ? "管理员" : "普通换针员");
+                    row.add("admin".equals(role)
+                            ? text("管理员", "Administrator")
+                            : text("普通换针员", "Operator"));
                     rows.add(row);
                 }
             }
@@ -1696,7 +1724,8 @@ public class App {
         table.setAutoCreateRowSorter(true);
         scrollPane.setViewportView(table);
         scrollPane.setBorder(javax.swing.BorderFactory.createTitledBorder(
-                "登录账号（管理员可删除普通换针员）"));
+                text("登录账号（管理员可删除普通换针员）",
+                        "Accounts (Administrators can delete operators)")));
         return table;
     }
 
@@ -1715,7 +1744,9 @@ public class App {
                 }
                 int modelRow = table.convertRowIndexToModel(viewRow);
                 Object role = table.getModel().getValueAt(modelRow, 1);
-                deleteButton.setEnabled("普通换针员".equals(role == null ? "" : role.toString()));
+                String roleText = role == null ? "" : role.toString();
+                deleteButton.setEnabled("普通换针员".equals(roleText)
+                        || "Operator".equals(roleText));
                 String selectedUsername = table.getModel().getValueAt(modelRow, 0).toString();
                 modifyButton.setEnabled(!isAdmin
                         ? currentUsername.equals(selectedUsername)
@@ -1746,21 +1777,34 @@ public class App {
                                          String tableName,
                                          String codeColumn,
                                          String nameColumn) {
-        JDialog dialog = new JDialog(frame, title, true);
+        String dialogTitle = englishLanguage
+                ? ("仓库资料".equals(title) ? "Warehouse Data"
+                        : "针资料".equals(title) ? "Needle Data"
+                        : "员工资料".equals(title) ? "Employee Data" : title)
+                : title;
+        JDialog dialog = new JDialog(frame, dialogTitle, true);
         JPanel panel = new JPanel(new BorderLayout(8, 8));
         JPanel inputPanel = new JPanel(new GridLayout(3, 2, 6, 6));
         JTextField codeField = new JTextField();
         JTextField nameField = new JTextField();
-        JButton saveButton = new JButton("保存");
-        JButton importButton = new JButton("CSV 导入");
-        JButton closeButton = new JButton("关闭");
+        JButton saveButton = new JButton(text("保存", "Save"));
+        JButton importButton = new JButton(text("CSV 导入", "Import CSV"));
+        JButton closeButton = new JButton(text("关闭", "Close"));
         boolean isAdmin = isAdminAccount(currentOperator);
         saveButton.setEnabled(isAdmin);
         importButton.setEnabled(isAdmin);
 
-        inputPanel.add(new JLabel(codeColumn + "："));
+        inputPanel.add(new JLabel(text(codeColumn + "：",
+                ("库号".equals(codeColumn) ? "Warehouse ID"
+                        : "针号".equals(codeColumn) ? "Needle ID"
+                        : "工号".equals(codeColumn) ? "Employee ID"
+                        : codeColumn) + ":")));
         inputPanel.add(codeField);
-        inputPanel.add(new JLabel(nameColumn + "："));
+        inputPanel.add(new JLabel(text(nameColumn + "：",
+                ("库名".equals(nameColumn) ? "Warehouse Name"
+                        : "针名".equals(nameColumn) ? "Needle Name"
+                        : "姓名".equals(nameColumn) ? "Name"
+                        : nameColumn) + ":")));
         inputPanel.add(nameField);
         inputPanel.add(saveButton);
         inputPanel.add(importButton);
@@ -1863,19 +1907,26 @@ public class App {
         LocalDate today = LocalDate.now();
         LocalDate startDate = today;
         LocalDate endDate = today;
-        String periodName = "当日";
+        String periodName = text("当日", "Today");
         if ("week".equals(period)) {
             startDate = today.with(DayOfWeek.MONDAY);
-            periodName = "本周";
+            periodName = text("本周", "This Week");
         } else if ("month".equals(period)) {
             startDate = today.withDayOfMonth(1);
-            periodName = "本月";
+            periodName = text("本月", "This Month");
         }
         final LocalDate exportStartDate = startDate;
         final LocalDate exportEndDate = endDate;
 
         Vector<String> columns = new Vector<>(Arrays.asList(
-                "记录号", "操作时间", "工号", "姓名", "针号", "针名", "数量", "操作员"));
+                text("记录号", "Record ID"),
+                text("操作时间", "Time"),
+                text("工号", "Employee ID"),
+                text("姓名", "Name"),
+                text("针号", "Needle ID"),
+                text("针名", "Needle Name"),
+                text("数量", "Quantity"),
+                text("操作员", "Operator")));
         Vector<Vector<Object>> rows = new Vector<>();
         String sql = "SELECT o.记录号, o.操作时间, o.工号, e.姓名, "
                 + "o.针号, n.针名, o.数量, o.操作员 "
@@ -1950,8 +2001,19 @@ public class App {
 
     private static void showRecordTable(JFrame frame, JScrollPane scrollPane) {
         Vector<String> columns = new Vector<>(Arrays.asList(
-                "记录号", "操作", "操作时间", "针号", "针名", "工号", "姓名",
-                "数量", "源库号", "源库名", "目标库号", "目标库名", "操作员"));
+                text("记录号", "Record ID"),
+                text("操作", "Action"),
+                text("操作时间", "Time"),
+                text("针号", "Needle ID"),
+                text("针名", "Needle Name"),
+                text("工号", "Employee ID"),
+                text("姓名", "Name"),
+                text("数量", "Quantity"),
+                text("源库号", "Source ID"),
+                text("源库名", "Source Warehouse"),
+                text("目标库号", "Target ID"),
+                text("目标库名", "Target Warehouse"),
+                text("操作员", "Operator")));
         Vector<Vector<Object>> rows = new Vector<>();
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
@@ -2066,7 +2128,8 @@ public class App {
 
         scrollPane.setViewportView(table);
         scrollPane.setBorder(javax.swing.BorderFactory.createTitledBorder(
-                "全部操作记录（右键修改、删除或导出）"));
+                text("全部操作记录（右键修改、删除或导出）",
+                        "All Operation Records (right-click to modify, delete, or export)")));
     }
 
     private static void showModifyRecordDialog(JFrame frame, int recordId) {
@@ -2653,7 +2716,12 @@ public class App {
     private static void showInventoryTable(JScrollPane scrollPane) {
         scrollPane.setBorder(null);
         Vector<String> columns = new Vector<>(Arrays.asList(
-                "针号", "针名", "好针仓", "坏针仓", "报废仓", "合计"));
+                text("针号", "Needle ID"),
+                text("针名", "Needle Name"),
+                text("好针仓", "Good Warehouse"),
+                text("坏针仓", "Bad Warehouse"),
+                text("报废仓", "Scrap Warehouse"),
+                text("合计", "Total")));
         Vector<Vector<Object>> rows = new Vector<>();
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
@@ -2851,8 +2919,17 @@ public class App {
 
     private static void showInventoryAuditTable(JScrollPane scrollPane) {
         Vector<String> columns = new Vector<>(Arrays.asList(
-                "记录号", "操作", "操作时间", "针号", "针名", "数量",
-                "源库号", "目标库号", "操作员", "变动前", "变动后"));
+                text("记录号", "Record ID"),
+                text("操作", "Action"),
+                text("操作时间", "Time"),
+                text("针号", "Needle ID"),
+                text("针名", "Needle Name"),
+                text("数量", "Quantity"),
+                text("源库号", "Source ID"),
+                text("目标库号", "Target ID"),
+                text("操作员", "Operator"),
+                text("变动前", "Before"),
+                text("变动后", "After")));
         Vector<Vector<Object>> rows = new Vector<>();
         String sql = "SELECT a.记录号, a.操作, a.操作时间, a.针号, n.针名, "
                 + "a.数量, a.源库号, a.目标库号, a.操作员, a.变动前, a.变动后 "
@@ -2915,7 +2992,8 @@ public class App {
         exportItem.addActionListener(event -> exportInventoryAuditCsv(scrollPane));
         scrollPane.setViewportView(table);
         scrollPane.setBorder(javax.swing.BorderFactory.createTitledBorder(
-                "库存变动记录（修改、删除针库存、导入库存）"));
+                text("库存变动记录（修改、删除针库存、导入库存）",
+                        "Inventory Audit (modify, delete, or import)")));
     }
 
     private static void deleteInventoryStock(JScrollPane scrollPane, String needleCode) {
@@ -2961,7 +3039,13 @@ public class App {
     private static void showSettlementTable(JFrame frame, JScrollPane scrollPane) {
         scrollPane.setBorder(null);
         Vector<String> columns = new Vector<>(Arrays.asList(
-                "结算号", "针号", "好针出库", "坏针入库", "坏针出库", "报废入库", "状态"));
+                text("结算号", "Settlement ID"),
+                text("针号", "Needle ID"),
+                text("好针出库", "Good Issued"),
+                text("坏针入库", "Bad Received"),
+                text("坏针出库", "Bad Issued"),
+                text("报废入库", "Scrap Received"),
+                text("状态", "Status")));
         Vector<Vector<Object>> rows = new Vector<>();
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
