@@ -312,6 +312,240 @@
 			],
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "Review staged files",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"diff",
+				"--cached",
+				"--stat"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit project files",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"commit",
+				"-m",
+				"Add needle inventory application",
+				"-m",
+				"Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Final GitHub auth check",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"auth",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create and push GitHub repository",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"repo",
+				"create",
+				"hello",
+				"--private",
+				"--source=.",
+				"--remote=origin",
+				"--push"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test GitHub connectivity",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GITHUB~1\\gh.exe",
+			"args": [
+				"api",
+				"--method",
+				"GET",
+				"/octocat"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check network proxy variables",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set HTTPS_PROXY & set HTTP_PROXY & set NO_PROXY"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test GitHub TLS with curl",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\curl.exe",
+			"args": [
+				"-I",
+				"--max-time",
+				"20",
+				"https://github.com"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test GitHub TLS",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -I --max-time 20 https://github.com"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Add GitHub remote",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"remote",
+				"add",
+				"origin",
+				"https://github.com/madayang1981-cloud/hello.git"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Rename branch to main",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"branch",
+				"-M",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push project to GitHub",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"push",
+				"-u",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retry push with Schannel",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"-c",
+				"http.sslBackend=schannel",
+				"-c",
+				"http.version=HTTP/1.1",
+				"push",
+				"-u",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Authenticate and push",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"-c",
+				"http.sslBackend=schannel",
+				"-c",
+				"http.version=HTTP/1.1",
+				"push",
+				"-u",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify remote and status",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"remote",
+				"-v"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify branch status",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"status",
+				"--short",
+				"--branch"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect tasks file diff",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"diff",
+				"--stat",
+				"--",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "View tasks diff",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"diff",
+				"--",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit VS Code tasks",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"add",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
