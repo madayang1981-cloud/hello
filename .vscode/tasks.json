@@ -546,6 +546,72 @@
 			],
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "Commit tasks update",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"commit",
+				"-m",
+				"Update VS Code tasks",
+				"-m",
+				"Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push final commit",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"-c",
+				"http.sslBackend=schannel",
+				"-c",
+				"http.version=HTTP/1.1",
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Confirm clean status",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"status",
+				"--short",
+				"--branch"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect remaining tasks change",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"diff",
+				"--stat",
+				"--",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit remaining tasks",
+			"type": "shell",
+			"command": "C:\\PROGRA~1\\GIT\\cmd\\git.exe",
+			"args": [
+				"add",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
