@@ -1491,6 +1491,14 @@ public class App {
         bindAccountSelection(accountTableRef[0], deleteButton, modifyButton, isAdmin, currentOperator);
 
         deleteButton.addActionListener(event -> {
+            if (!isAdmin) {
+                JOptionPane.showMessageDialog(dialog,
+                        text("只有管理员可以删除普通换针员账号。",
+                                "Only administrators can delete operator accounts."),
+                        text("删除失败", "Delete Failed"),
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             JTable accountTableView = accountTableRef[0];
             int viewRow = accountTableView.getSelectedRow();
             if (viewRow < 0) {
@@ -1508,7 +1516,7 @@ public class App {
             if (choice != JOptionPane.YES_OPTION) {
                 return;
             }
-            if (deleteOperatorAccount(username)) {
+            if (deleteOperatorAccount(username, currentOperator)) {
                 JOptionPane.showMessageDialog(dialog,
                         text("账号已删除：" + username,
                                 "Account deleted: " + username),
@@ -1931,8 +1939,9 @@ public class App {
                 int modelRow = table.convertRowIndexToModel(viewRow);
                 Object role = table.getModel().getValueAt(modelRow, 1);
                 String roleText = role == null ? "" : role.toString();
-                deleteButton.setEnabled("普通换针员".equals(roleText)
-                        || "Operator".equals(roleText));
+                deleteButton.setEnabled(isAdmin
+                        && ("普通换针员".equals(roleText)
+                        || "Operator".equals(roleText)));
                 String selectedUsername = table.getModel().getValueAt(modelRow, 0).toString();
                 modifyButton.setEnabled(!isAdmin
                         ? currentUsername.equals(selectedUsername)
@@ -1941,15 +1950,20 @@ public class App {
         });
     }
 
-    private static boolean deleteOperatorAccount(String username) {
+    private static boolean deleteOperatorAccount(String username,
+                                                 String currentUsername) {
         if (username == null || username.trim().isEmpty()
-                || "test".equals(username)) {
+                || username.equals(currentUsername)
+                || "test".equals(username)
+                || !isAdminAccount(currentUsername)) {
             return false;
         }
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
              PreparedStatement statement = connection.prepareStatement(
-                     "DELETE FROM accounts WHERE username = ? AND role = 'operator'")) {
+                     "DELETE FROM accounts WHERE username = ? AND role = 'operator' "
+                             + "AND username <> ?")) {
             statement.setString(1, username);
+            statement.setString(2, currentUsername);
             return statement.executeUpdate() == 1;
         } catch (SQLException exception) {
             exception.printStackTrace();
