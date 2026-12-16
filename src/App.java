@@ -69,6 +69,7 @@ import javax.swing.Timer;
 public class App {
     private static final String DATABASE_URL = "jdbc:sqlite:accounts.db";
     private static final String INSTANCE_LOCK_FILE = ".hello-app.lock";
+    private static final int HISTORY_PAGE_SIZE = 200;
     private static final int HASH_ITERATIONS = 120000;
     private static final int SALT_LENGTH = 16;
     private static final int HASH_LENGTH = 32;
@@ -76,6 +77,7 @@ public class App {
     private static String currentOperator = "系统";
     private static JLabel statusLeftLabel;
     private static JLabel statusRightLabel;
+    private static JPanel historyPagerPanel;
     private static String statusOperation = "等待操作";
     private static String statusOperationEnglish = "Waiting";
     private static Timer statusTimer;
@@ -93,7 +95,7 @@ public class App {
         dialog.setModal(false);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
-        Timer closeTimer = new Timer(1000, event -> dialog.dispose());
+        Timer closeTimer = new Timer(500, event -> dialog.dispose());
         closeTimer.setRepeats(false);
         closeTimer.start();
         dialog.setVisible(true);
@@ -572,8 +574,11 @@ public class App {
         JScrollPane tableScrollPane = new JScrollPane();
         JTextField qrInputField = new JTextField();
         JPanel contentPanel = new JPanel(new BorderLayout());
+        historyPagerPanel = new JPanel(new BorderLayout());
+        historyPagerPanel.setVisible(false);
         contentPanel.add(qrInputField, BorderLayout.NORTH);
         contentPanel.add(tableScrollPane, BorderLayout.CENTER);
+        contentPanel.add(historyPagerPanel, BorderLayout.SOUTH);
         String[] activeAction = {"换针"};
         String[] exchangeEmployee = {""};
         String[] exchangeStage = {"employee"};
@@ -628,7 +633,7 @@ public class App {
             if (isAdminAccount(username)) {
                 settleInventory(frame, username);
             }
-            showSettlementTable(frame, tableScrollPane);
+            showSettlementTable(frame, tableScrollPane, historyPagerPanel, 0);
         });
         reportButton.addActionListener(event -> {
             qrInputField.setEnabled(false);
@@ -665,7 +670,7 @@ public class App {
         recordButton.addActionListener(event -> {
             qrInputField.setEnabled(false);
             activeAction[0] = "记录";
-            showRecordTable(frame, tableScrollPane);
+            showRecordTable(frame, tableScrollPane, historyPagerPanel, 0);
         });
         rolloverButton.addActionListener(event -> {
             qrInputField.setEnabled(false);
@@ -1633,7 +1638,7 @@ public class App {
                             JOptionPane.INFORMATION_MESSAGE);
                     passwordField.setText("");
                     confirmPasswordField.setText("");
-                    usernameField.requestFocusInWindow();
+                    (isAdmin ? usernameField : passwordField).requestFocusInWindow();
                 } else {
                     JOptionPane.showMessageDialog(dialog,
                             text("账号不存在：" + username,
@@ -1667,8 +1672,34 @@ public class App {
 
         closeButton.addActionListener(event -> dialog.dispose());
         dialog.setContentPane(panel);
+        dialog.getRootPane().setDefaultButton(isAdmin ? addButton : modifyButton);
+        dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("ESCAPE"), "closeAccountDialog");
+        dialog.getRootPane().getActionMap().put("closeAccountDialog",
+                new AbstractAction() {
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                        dialog.dispose();
+                    }
+                });
+        usernameField.addActionListener(event -> passwordField.requestFocusInWindow());
+        passwordField.addActionListener(event -> confirmPasswordField.requestFocusInWindow());
+        confirmPasswordField.addActionListener(event -> {
+            if (isAdmin) {
+                addButton.doClick();
+            } else {
+                modifyButton.doClick();
+            }
+        });
         dialog.setSize(700, 480);
         dialog.setLocationRelativeTo(frame);
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent event) {
+                SwingUtilities.invokeLater(() ->
+                        (isAdmin ? usernameField : passwordField).requestFocusInWindow());
+            }
+        });
         dialog.setVisible(true);
     }
 
@@ -2069,6 +2100,7 @@ public class App {
     }
 
     private static void showExchangeReport(JScrollPane scrollPane, String period) {
+        hideHistoryPager();
         LocalDate today = LocalDate.now();
         LocalDate startDate = today;
         LocalDate endDate = today;
@@ -2165,7 +2197,41 @@ public class App {
                 periodName + "换针记录"));
     }
 
-    private static void showRecordTable(JFrame frame, JScrollPane scrollPane) {
+    private static void showHistoryPager(JPanel pagerPanel, int page, boolean hasPrevious,
+                                        boolean hasNext, Runnable previousAction,
+                                        Runnable nextAction) {
+        if (pagerPanel == null) {
+            return;
+        }
+        pagerPanel.removeAll();
+        JButton previousButton = new JButton(text("上一页", "Previous"));
+        JButton nextButton = new JButton(text("下一页", "Next"));
+        previousButton.setEnabled(hasPrevious);
+        nextButton.setEnabled(hasNext);
+        previousButton.addActionListener(event -> previousAction.run());
+        nextButton.addActionListener(event -> nextAction.run());
+
+        JPanel navigationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        navigationPanel.add(previousButton);
+        navigationPanel.add(new JLabel(text(
+                "第 " + (page + 1) + " 页（每页 " + HISTORY_PAGE_SIZE + " 条）",
+                "Page " + (page + 1) + " (" + HISTORY_PAGE_SIZE + " per page)")));
+        navigationPanel.add(nextButton);
+        pagerPanel.add(navigationPanel, BorderLayout.CENTER);
+        pagerPanel.setVisible(true);
+        pagerPanel.revalidate();
+        pagerPanel.repaint();
+    }
+
+    private static void hideHistoryPager() {
+        if (historyPagerPanel != null) {
+            historyPagerPanel.setVisible(false);
+            historyPagerPanel.removeAll();
+        }
+    }
+
+    private static void showRecordTable(JFrame frame, JScrollPane scrollPane,
+                                        JPanel pagerPanel, int page) {
         Vector<String> columns = new Vector<>(Arrays.asList(
                 text("记录号", "Record ID"),
                 text("操作", "Action"),
@@ -2181,6 +2247,8 @@ public class App {
                 text("目标库名", "Target Warehouse"),
                 text("操作员", "Operator")));
         Vector<Vector<Object>> rows = new Vector<>();
+        boolean hasNextPage = false;
+        boolean querySucceeded = false;
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
              PreparedStatement statement = connection.prepareStatement(
@@ -2192,30 +2260,42 @@ public class App {
                              + "LEFT JOIN 员工表 e ON e.工号 = o.工号 "
                              + "LEFT JOIN 仓库表 sw ON sw.库号 = o.源库号 "
                              + "LEFT JOIN 仓库表 tw ON tw.库号 = o.目标库号 "
-                             + "ORDER BY o.记录号 DESC");
-             ResultSet result = statement.executeQuery()) {
-            while (result.next()) {
-                Vector<Object> row = new Vector<>();
-                row.add(result.getInt("记录号"));
-                row.add(result.getString("操作"));
-                row.add(result.getString("操作时间"));
-                row.add(result.getString("针号"));
-                row.add(result.getString("针名"));
-                row.add(result.getString("工号"));
-                row.add(result.getString("姓名"));
-                row.add(result.getInt("数量"));
-                row.add(result.getString("源库号"));
-                row.add(result.getString("源库名"));
-                row.add(result.getString("目标库号"));
-                row.add(result.getString("目标库名"));
-                row.add(result.getString("操作员"));
-                rows.add(row);
+                             + "ORDER BY o.记录号 DESC LIMIT ? OFFSET ?")) {
+            statement.setInt(1, HISTORY_PAGE_SIZE + 1);
+            statement.setInt(2, page * HISTORY_PAGE_SIZE);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    if (rows.size() == HISTORY_PAGE_SIZE) {
+                        hasNextPage = true;
+                        break;
+                    }
+                    Vector<Object> row = new Vector<>();
+                    row.add(result.getInt("记录号"));
+                    row.add(result.getString("操作"));
+                    row.add(result.getString("操作时间"));
+                    row.add(result.getString("针号"));
+                    row.add(result.getString("针名"));
+                    row.add(result.getString("工号"));
+                    row.add(result.getString("姓名"));
+                    row.add(result.getInt("数量"));
+                    row.add(result.getString("源库号"));
+                    row.add(result.getString("源库名"));
+                    row.add(result.getString("目标库号"));
+                    row.add(result.getString("目标库名"));
+                    row.add(result.getString("操作员"));
+                    rows.add(row);
+                }
             }
+            querySucceeded = true;
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
                     "无法读取操作记录：" + exception.getMessage(),
                     "读取失败", JOptionPane.ERROR_MESSAGE);
+        }
+        if (querySucceeded && rows.isEmpty() && page > 0) {
+            showRecordTable(frame, scrollPane, pagerPanel, page - 1);
+            return;
         }
 
         JTable table = new JTable(new DefaultTableModel(rows, columns) {
@@ -2276,7 +2356,7 @@ public class App {
             int recordId = Integer.parseInt(
                     table.getModel().getValueAt(modelRow, 0).toString());
             showModifyRecordDialog(frame, recordId);
-            showRecordTable(frame, scrollPane);
+            showRecordTable(frame, scrollPane, pagerPanel, page);
         });
 
         deleteItem.addActionListener(event -> {
@@ -2288,7 +2368,7 @@ public class App {
             int recordId = Integer.parseInt(
                     table.getModel().getValueAt(modelRow, 0).toString());
             deleteMovementRecord(frame, recordId);
-            showRecordTable(frame, scrollPane);
+            showRecordTable(frame, scrollPane, pagerPanel, page);
         });
         exportItem.addActionListener(event -> exportRecordCsv(frame));
 
@@ -2296,6 +2376,9 @@ public class App {
         scrollPane.setBorder(javax.swing.BorderFactory.createTitledBorder(
                 text("全部操作记录（右键修改、删除或导出）",
                         "All Operation Records (right-click to modify, delete, or export)")));
+        showHistoryPager(pagerPanel, page, page > 0, hasNextPage,
+                () -> showRecordTable(frame, scrollPane, pagerPanel, page - 1),
+                () -> showRecordTable(frame, scrollPane, pagerPanel, page + 1));
     }
 
     private static void showModifyRecordDialog(JFrame frame, int recordId) {
@@ -2900,6 +2983,7 @@ public class App {
     }
 
     private static void showInventoryTable(JScrollPane scrollPane) {
+        hideHistoryPager();
         scrollPane.setBorder(null);
         Vector<String> columns = new Vector<>(Arrays.asList(
                 text("针号", "Needle ID"),
@@ -3115,6 +3199,7 @@ public class App {
     }
 
     private static void showInventoryAuditTable(JScrollPane scrollPane) {
+        hideHistoryPager();
         Vector<String> columns = new Vector<>(Arrays.asList(
                 text("记录号", "Record ID"),
                 text("操作", "Action"),
@@ -3239,43 +3324,59 @@ public class App {
         }
     }
 
-    private static void showSettlementTable(JFrame frame, JScrollPane scrollPane) {
+    private static void showSettlementTable(JFrame frame, JScrollPane scrollPane,
+                                            JPanel pagerPanel, int page) {
         scrollPane.setBorder(null);
         Vector<String> columns = new Vector<>(Arrays.asList(
                 text("结算号", "Settlement ID"),
+                text("结算时间", "Settlement Time"),
                 text("针号", "Needle ID"),
                 text("好针出库", "Good Issued"),
                 text("坏针入库", "Bad Received"),
                 text("坏针出库", "Bad Issued"),
                 text("报废入库", "Scrap Received"),
-                text("状态", "Status")));
+                text("状态", "Status"),
+                text("操作员", "Operator")));
         Vector<Vector<Object>> rows = new Vector<>();
+        boolean hasNextPage = false;
+        boolean querySucceeded = false;
 
         try (Connection connection = DriverManager.getConnection(DATABASE_URL);
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT 结算号, 针号, 好针出库, 坏针入库, 坏针出库, "
-                             + "报废入库, 是否结平 "
-                             + "FROM 结算表 "
-                             + "WHERE 结算号 IN ("
-                             + "SELECT MAX(结算号) FROM 结算表 GROUP BY 针号)"
-                             + " ORDER BY 针号");
-             ResultSet result = statement.executeQuery()) {
-            while (result.next()) {
-                Vector<Object> row = new Vector<>();
-                row.add(result.getInt("结算号"));
-                row.add(result.getString("针号"));
-                row.add(result.getInt("好针出库"));
-                row.add(result.getInt("坏针入库"));
-                row.add(result.getInt("坏针出库"));
-                row.add(result.getInt("报废入库"));
-                row.add(result.getString("是否结平"));
-                rows.add(row);
+                     "SELECT 结算号, 结算时间, 针号, 好针出库, 坏针入库, 坏针出库, "
+                             + "报废入库, 是否结平, 操作员 "
+                             + "FROM 结算表 ORDER BY 结算号 DESC LIMIT ? OFFSET ?")) {
+            statement.setInt(1, HISTORY_PAGE_SIZE + 1);
+            statement.setInt(2, page * HISTORY_PAGE_SIZE);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    if (rows.size() == HISTORY_PAGE_SIZE) {
+                        hasNextPage = true;
+                        break;
+                    }
+                    Vector<Object> row = new Vector<>();
+                    row.add(result.getInt("结算号"));
+                    row.add(result.getString("结算时间"));
+                    row.add(result.getString("针号"));
+                    row.add(result.getInt("好针出库"));
+                    row.add(result.getInt("坏针入库"));
+                    row.add(result.getInt("坏针出库"));
+                    row.add(result.getInt("报废入库"));
+                    row.add(result.getString("是否结平"));
+                    row.add(result.getString("操作员"));
+                    rows.add(row);
+                }
             }
+            querySucceeded = true;
         } catch (SQLException exception) {
             exception.printStackTrace();
             JOptionPane.showMessageDialog(scrollPane,
                     "无法读取结算记录：" + exception.getMessage(),
                     "读取失败", JOptionPane.ERROR_MESSAGE);
+        }
+        if (querySucceeded && rows.isEmpty() && page > 0) {
+            showSettlementTable(frame, scrollPane, pagerPanel, page - 1);
+            return;
         }
 
         JTable table = new JTable(new DefaultTableModel(rows, columns) {
@@ -3323,7 +3424,7 @@ public class App {
             int modelRow = table.convertRowIndexToModel(viewRow);
             int settlementId = Integer.parseInt(
                     table.getModel().getValueAt(modelRow, 0).toString());
-            String needleCode = table.getModel().getValueAt(modelRow, 1).toString();
+            String needleCode = table.getModel().getValueAt(modelRow, 2).toString();
             int choice = JOptionPane.showConfirmDialog(frame,
                     text("确定删除针号 " + needleCode + " 的结算记录 #"
                                     + settlementId + " 吗？",
@@ -3344,7 +3445,7 @@ public class App {
                         text("结算记录已删除。", "Settlement record deleted."),
                         text("删除成功", "Deleted Successfully"),
                         JOptionPane.INFORMATION_MESSAGE);
-                showSettlementTable(frame, scrollPane);
+                showSettlementTable(frame, scrollPane, pagerPanel, page);
             } catch (SQLException exception) {
                 exception.printStackTrace();
                 JOptionPane.showMessageDialog(frame,
@@ -3355,6 +3456,9 @@ public class App {
             }
         });
         scrollPane.setViewportView(table);
+        showHistoryPager(pagerPanel, page, page > 0, hasNextPage,
+                () -> showSettlementTable(frame, scrollPane, pagerPanel, page - 1),
+                () -> showSettlementTable(frame, scrollPane, pagerPanel, page + 1));
     }
 
     private static void showBusinessTable(JScrollPane scrollPane,
