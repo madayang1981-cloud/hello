@@ -86,6 +86,19 @@ public class App {
         return englishLanguage ? english : chinese;
     }
 
+    private static void showAutoClosingMessageDialog(JFrame frame,
+            String message, String title, int messageType) {
+        JOptionPane messagePane = new JOptionPane(message, messageType);
+        JDialog dialog = messagePane.createDialog(frame, title);
+        dialog.setModal(false);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+        Timer closeTimer = new Timer(1000, event -> dialog.dispose());
+        closeTimer.setRepeats(false);
+        closeTimer.start();
+        dialog.setVisible(true);
+    }
+
     private static String masterTableName(String tableName) {
         if ("仓库表".equals(tableName)) {
             return text("仓库资料", "Warehouse Data");
@@ -736,7 +749,7 @@ public class App {
                     qrInputField.setToolTipText(text(
                             "换针：领针人 " + code + "，请扫描针二维码",
                             "Exchange: employee " + code + ", scan needle QR code"));
-                    JOptionPane.showMessageDialog(frame,
+                    showAutoClosingMessageDialog(frame,
                             text("领针人工号已确认：" + code + "，请继续扫描针二维码。",
                                     "Employee ID confirmed: " + code + ". Scan the needle QR code."),
                             text("换针", "Exchange"),
@@ -1264,7 +1277,7 @@ public class App {
                                     + (needleNameText.isEmpty()
                                             ? "" : " (" + needleNameText + ")")
                                     + ", quantity 1");
-                    JOptionPane.showMessageDialog(frame,
+                    showAutoClosingMessageDialog(frame,
                             text("换针完成：领针人工号 " + employeeCode
                                     + "，好针出库 1，坏针入库 1。",
                                     "Exchange complete: employee ID " + employeeCode
@@ -1967,6 +1980,8 @@ public class App {
             showBusinessTable(tableScrollPane,
                     new String[]{tableName, codeColumn, nameColumn});
         });
+        codeField.addActionListener(event -> nameField.requestFocusInWindow());
+        nameField.addActionListener(event -> saveButton.doClick());
         importButton.addActionListener(event -> {
             importMasterCsv(frame, tableName, codeColumn, nameColumn);
             showBusinessTable(dialogTable,
@@ -1977,8 +1992,24 @@ public class App {
         closeButton.addActionListener(event -> dialog.dispose());
 
         dialog.setContentPane(panel);
+        dialog.getRootPane().setDefaultButton(saveButton);
+        dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke("ESCAPE"), "closeMasterDialog");
+        dialog.getRootPane().getActionMap().put("closeMasterDialog",
+                new AbstractAction() {
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                        dialog.dispose();
+                    }
+                });
         dialog.setSize(700, 480);
         dialog.setLocationRelativeTo(frame);
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent event) {
+                SwingUtilities.invokeLater(() -> codeField.requestFocusInWindow());
+            }
+        });
         dialog.setVisible(true);
     }
 
